@@ -116,15 +116,33 @@
 //   أبدًا على قيمة غير مسجّلة (extra._unregistered + UPSERT صامت في
 //   log_value_alerts بعد الكتابة). صفر منطق تشغيلي اتغيّر.
 //
-// skills: worker-builder v3.7.1 · constants v3.1.0 · order-lifecycle v1.8.0 ·
-//         shopify-graphql-helper v1.0.0 · bosta-api-helper (بلا إصدار) — 24-09-2026
+// skills: worker-builder v4.5.0 · constants v6.4.0 · order-lifecycle v1.18.0 ·
+//         shopify-graphql-helper v1.0.0 · bosta-api-helper (بلا إصدار) — 14-12-2026
+//
+// v3.8.0 (14-12-2026) — شكل صف `metafields_change` موحَّد (بلاغ ORDER-PRINTER-ZONE-REASSIGN-SOURCETOOL-ISSUE §7):
+//   صف `update` بقى فيه `extra.metafieldKey` (بدون `custom.`) + `newValue` + `workerTimestamp` في أول مستوى
+//   (§MF-SHAPE). قبل كده المفتاح كان في `extra.field = 'custom.manual_status'` والقيمة في `value_after` بس، فشرط
+//   الدمج (ب) في Rule 9 ماكانش بيربط الصف بتوأم Flow (ديسمبر: 971 صف، 971 ليهم توأم). `field` فاضل للتوافق.
+//   الصفوف القديمة: `fix-shipped-scanner-mfshape.sql`. صفر تغيير في المنطق التشغيلي.
 
 // ══════════════════════════════════════════════════════════════
 // §CONSTANTS
 // ══════════════════════════════════════════════════════════════
-const WORKER_VERSION = '3.7.1';                             // ?action=get_config — الواجهة بتقارنه بـ MIN_WORKER_VERSION
+const WORKER_VERSION = '3.8.0';                             // ?action=get_config — الواجهة بتقارنه بـ MIN_WORKER_VERSION
 const TOOL_NAME      = 'bosta_tracker';                    // login/logout D1 logging only
 const SOURCE_TOOL     = 'bosta_orders_shipped_scanner';     // tag used in extra.sourceTool for status-write logs
+
+// §MF-SHAPE — شكل موحّد لصف `metafields_change` (v3.8.0 · ecommoda-order-lifecycle Rule 9 v1.18.0):
+// `metafieldKey` بدون `custom.` + `newValue` + `workerTimestamp` في **أول مستوى** زي `order_status`/`order_cancel`،
+// عشان شرط الدمج (ب) `(order_id, metafieldKey, newValue, minute)` يشتغل على صف الأداة وتوأم Flow من غير COALESCE.
+// `field` (`custom.…`) فاضل جنبهم للتوافق الرجوعي. `newValue = null` لما الكتابة ما حصلتش (محاولة فاشلة).
+function mfShape(field, newValue) {
+  return {
+    metafieldKey:    String(field || '').replace(/^custom\./, '') || null,
+    newValue:        newValue ?? null,
+    workerTimestamp: new Date().toISOString(),
+  };
+}
 const SOURCE_TOOL_LIKE = `%"sourceTool":"${SOURCE_TOOL}"%`;
 const BOSTA_API_BASE = 'https://app.bosta.co/api/v2';
 
@@ -1713,7 +1731,7 @@ async function handleUpdate(request, env) {
             extra: {
               sourceTool: SOURCE_TOOL, workerVersion: WORKER_VERSION,
               trackingNumber: meta.trackingNumber, orderType: meta.orderType,
-              machine: meta.machine, field: meta.field,
+              machine: meta.machine, field: meta.field, ...mfShape(meta.field, null),
               actions: [], error: failMsg, result: 'error',
             },
           });
@@ -1761,6 +1779,7 @@ async function handleUpdate(request, env) {
                 orderType:      meta.orderType,
                 machine:        meta.machine,
                 field:          meta.field,
+                ...mfShape(meta.field, null),
                 actions:        [],
                 error:          failMsg,
                 result:         'error',
@@ -1850,6 +1869,7 @@ async function handleUpdate(request, env) {
               orderType:      meta.orderType,
               machine:        meta.machine,
               field:          meta.field,
+              ...mfShape(meta.field, meta.valueAfter),
               fulfillment,
               packageWhereabouts: whereabouts,
               actions,
