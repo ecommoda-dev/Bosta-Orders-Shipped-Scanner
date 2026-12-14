@@ -2,11 +2,11 @@
 
 # سكانر شحن الأوردرات من بوسطة (`Bosta-Orders-Shipped-Scanner`)
 
-![version](https://img.shields.io/badge/version-v3.7.0-blue)
+![version](https://img.shields.io/badge/version-v3.8.0-blue)
 
 **بتعمل إيه:** الموظف بيسكان تراكينج نمرة بوسطة، الأداة بتتأكد من نوع الشحنة وحالتها الحالية على شوبيفاي (S1/S2)، ولو الانتقال صحيح بتكتب الحالة `Shipped` وتعمل Fulfillment تلقائي **وتحدّث عهدة الطرد لـ `Courier` (v3.6.0)**.
 **مين بيستخدمها:** المخزن — نقطة الشحن.
-**الإصدار:** Worker `v3.6.2` — **الريبو ده Worker وبس من 25-09-2026** (راجع
+**الإصدار:** Worker `v3.8.0` — **الريبو ده Worker وبس من 25-09-2026** (راجع
 القسم تحت). الواجهة الوحيدة `Bosta-Orders-Shipped-Scanner.html` جوّه `Warehouse-Operations-Center`
 على `v1.23.0`.
 
@@ -77,6 +77,12 @@ tool  : metafields_change     → type: update            (كتابة الحال
 
 > `metafields_change` سجل مشترك بين أكتر من أداة — الفصل بمفتاح `extra.sourceTool`
 > (راجع `ecommoda-constants` §7).
+
+> ✅ **شكل `extra` في صف `update` (من v3.8.0 — 14-12-2026):** `{ sourceTool, metafieldKey: 'manual_status' | 'status_2_r_e',
+> newValue, workerTimestamp, field: 'custom.manual_status' | …, trackingNumber, orderType, machine, fulfillment, packageWhereabouts, actions, result }`.
+> `metafieldKey` **بدون** `custom.` و`newValue` = `value_after` (أو `null` لو الكتابة فشلت) — نفس شكل `order_status`/`order_cancel`
+> عشان شرط الدمج (ب) في Rule 9 (`ecommoda-order-lifecycle` v1.18.0) يربط صف الأداة بتوأم Flow. قبل v3.8.0 المفتاح كان في `field` بس
+> (ديسمبر: 971 صف، 971 ليهم توأم Flow). الصفوف القديمة اتصحّحت بـ `fix-shipped-scanner-mfshape.sql` بعد النشر وبعد Time Travel bookmark.
 
 > 🔴 **`type = 'rejected'` قيمة جديدة لسه ما اتسجلتش في `ecommoda-constants` §7.**
 > القاعدة هناك: أي قيمة تتسجّل **قبل** أول `writeLog`. الأداة دي بقت بتكتبها من
@@ -398,14 +404,14 @@ git show 3a2c551^:1.1.html
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v3.7.1 (Step 7-ج — الحارس الديناميكي لقيم اللوج، §LOG-REG) |
-| ecommoda-html-builder | v6.6.0 |
-| ecommoda-constants | v3.1.0 |
-| ecommoda-order-lifecycle | v1.8.0 (§WHEREABOUTS — راجع بند مفتوح تحت) |
+| ecommoda-worker-builder | v4.5.0 |
+| ecommoda-html-builder | v6.6.0 (الواجهة في الهب — مش في الريبو ده) |
+| ecommoda-constants | v6.4.0 |
+| ecommoda-order-lifecycle | v1.18.0 (Rule 9 — شكل صف `metafields_change`؛ §WHEREABOUTS — راجع بند مفتوح تحت) |
 | shopify-graphql-helper | v1.0.0 |
 | bosta-api-helper | — (خارج نظام الإصدارات — مفيش سطر إصدار في المهارة) |
 
-آخر مطابقة: 25-09-2026 · `index.js` v3.6.2 · **`index.html` اتشال — الريبو ده
+آخر مطابقة: 14-12-2026 · `index.js` v3.8.0 · **`index.html` اتشال — الريبو ده
 Worker وبس من دلوقتي**
 🔴 معلّقة: **Promote لـ v3.6.2** (الحارس الديناميكي لقيم اللوج — §LOG-REG،
 مراقبة بس صفر تغيير في المنطق التشغيلي) · **Promote لـ v3.6.1** (يشمل v3.6.0
@@ -525,7 +531,9 @@ SELECT json_extract(extra,'$.result') AS res, COUNT(*) n, MAX(timestamp) last_ts
 > ده مش عطل جديد بالضرورة — قارن `extra.stage`:** `write` معناها سباق حقيقي
 > بين موظفين، و`lookup` معناها الحالة على شوبيفاي مش زي المتوقّع.
 
-آخر تحديث: 25-09-2026 (ب) — **صفحة الهب اتسمّت تاني.** رابط الهب في الروابط
+آخر تحديث: 14-12-2026 — v3.8.0 (شكل صف `metafields_change` موحَّد: `metafieldKey` + `newValue` + `workerTimestamp`).
+
+25-09-2026 (ب) — **صفحة الهب اتسمّت تاني.** رابط الهب في الروابط
 فوق بقى `.../Bosta-Orders-Shipped-Scanner.html` بدل `.../bosta-shipped.html` —
 قاعدة جديدة في `Warehouse-Operations-Center`: رابط أي أداة مدمجة جوّه الهب
 يتاخد بالنص من اسم ريبو الـ Worker بتاعها. صفر تعديل هنا (`index.js` ما
