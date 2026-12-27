@@ -2,11 +2,11 @@
 
 # سكانر شحن الأوردرات من بوسطة (`Bosta-Orders-Shipped-Scanner`)
 
-![version](https://img.shields.io/badge/version-v3.8.0-blue)
+![version](https://img.shields.io/badge/version-v3.9.0-blue)
 
 **بتعمل إيه:** الموظف بيسكان تراكينج نمرة بوسطة، الأداة بتتأكد من نوع الشحنة وحالتها الحالية على شوبيفاي (S1/S2)، ولو الانتقال صحيح بتكتب الحالة `Shipped` وتعمل Fulfillment تلقائي **وتحدّث عهدة الطرد لـ `Courier` (v3.6.0)**.
 **مين بيستخدمها:** المخزن — نقطة الشحن.
-**الإصدار:** Worker `v3.8.0` — **الريبو ده Worker وبس من 25-09-2026** (راجع
+**الإصدار:** Worker `v3.9.0` — **الريبو ده Worker وبس من 25-09-2026** (راجع
 القسم تحت). الواجهة الوحيدة `Bosta-Orders-Shipped-Scanner.html` جوّه `Warehouse-Operations-Center`
 على `v1.23.0`.
 
@@ -406,12 +406,12 @@ git show 3a2c551^:1.1.html
 |---|---|
 | ecommoda-worker-builder | v4.5.0 |
 | ecommoda-html-builder | v6.6.0 (الواجهة في الهب — مش في الريبو ده) |
-| ecommoda-constants | v6.4.0 |
+| ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | v1.18.0 (Rule 9 — شكل صف `metafields_change`؛ §WHEREABOUTS — راجع بند مفتوح تحت) |
-| shopify-graphql-helper | v1.0.0 |
+| shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 | bosta-api-helper | — (خارج نظام الإصدارات — مفيش سطر إصدار في المهارة) |
 
-آخر مطابقة: 14-12-2026 · `index.js` v3.8.0 · **`index.html` اتشال — الريبو ده
+آخر مطابقة: 27-12-2026 · `index.js` v3.9.0 (ترقية Shopify Admin API 2026-01 → 2026-10) · **`index.html` اتشال — الريبو ده
 Worker وبس من دلوقتي**
 🔴 معلّقة: **Promote لـ v3.6.2** (الحارس الديناميكي لقيم اللوج — §LOG-REG،
 مراقبة بس صفر تغيير في المنطق التشغيلي) · **Promote لـ v3.6.1** (يشمل v3.6.0
@@ -530,6 +530,8 @@ SELECT json_extract(extra,'$.result') AS res, COUNT(*) n, MAX(timestamp) last_ts
 > كانت بتتسجّل رفض) · `error` يفضل قريب من صفر. **لو `error` بدأ يزيد فجأة،
 > ده مش عطل جديد بالضرورة — قارن `extra.stage`:** `write` معناها سباق حقيقي
 > بين موظفين، و`lookup` معناها الحالة على شوبيفاي مش زي المتوقّع.
+
+آخر تحديث: 27-12-2026 — v3.9.0 (ترقية Shopify Admin API 2026-01 → 2026-10 — URL الـ GraphQL بس؛ `fulfillmentCreate` ومستندات الطابور والبحث اتأكدت على 2026-10 بلا تعديل).
 
 آخر تحديث: 14-12-2026 — v3.8.0 (شكل صف `metafields_change` موحَّد: `metafieldKey` + `newValue` + `workerTimestamp`).
 
