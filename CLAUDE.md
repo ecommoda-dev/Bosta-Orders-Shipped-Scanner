@@ -405,11 +405,13 @@ git show 3a2c551^:1.1.html
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | v4.6.1 |
-| ecommoda-html-builder | v6.6.0 (الواجهة في الهب — مش في الريبو ده) |
+| ecommoda-html-builder | v10.7.0 (الواجهة في الهب — مش في الريبو ده) |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | v1.18.0 (Rule 9 — شكل صف `metafields_change`؛ §WHEREABOUTS — راجع بند مفتوح تحت) |
 | shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 | bosta-api-helper | — (خارج نظام الإصدارات — مفيش سطر إصدار في المهارة) |
+
+**28-12-2026 · الواجهة (`Bosta-Orders-Shipped-Scanner.html` في هب المخزن · كوميت `74bd6b9` على `claude/html-builder-10.7.0-b`):** سطر `ecommoda-html-builder` اتحدّث لـ v10.7.0 — تاب السجل على `EcoTable` (server · نفس باراميترات `get_logs*` و`LOG_SORT_COLUMNS` بتاعة الـ Worker ده) · ماب نتيجة واحد للجدول والتصدير · تاريخ القاهرة في اسم ملف التصدير. صفر تعديل Worker · صفر `min`. 🟡 جدول الطابور/النتايج لسه على القمع العام (`ecoTablesAuto`) — بند في الهب.
 
 آخر مطابقة: 28-12-2026 · `index.js` v3.10.0 (worker-builder v4.6.1 — حارس السر · `OAUTH_MAX_ATTEMPTS` · diag التطبيق والإصدار والتكلفة) · **`index.html` اتشال — الريبو ده
 Worker وبس من دلوقتي**
