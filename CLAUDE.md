@@ -2,11 +2,11 @@
 
 # سكانر شحن الأوردرات من بوسطة (`Bosta-Orders-Shipped-Scanner`)
 
-![version](https://img.shields.io/badge/version-v3.9.0-blue)
+![version](https://img.shields.io/badge/version-v3.10.0-blue)
 
 **بتعمل إيه:** الموظف بيسكان تراكينج نمرة بوسطة، الأداة بتتأكد من نوع الشحنة وحالتها الحالية على شوبيفاي (S1/S2)، ولو الانتقال صحيح بتكتب الحالة `Shipped` وتعمل Fulfillment تلقائي **وتحدّث عهدة الطرد لـ `Courier` (v3.6.0)**.
 **مين بيستخدمها:** المخزن — نقطة الشحن.
-**الإصدار:** Worker `v3.9.0` — **الريبو ده Worker وبس من 25-09-2026** (راجع
+**الإصدار:** Worker `v3.10.0` — **الريبو ده Worker وبس من 25-09-2026** (راجع
 القسم تحت). الواجهة الوحيدة `Bosta-Orders-Shipped-Scanner.html` جوّه `Warehouse-Operations-Center`
 على `v1.23.0`.
 
@@ -41,7 +41,7 @@
 | `get_logs_count` | عدد الصفوف المطابقة **لنفس الفلاتر بالظبط** |
 | `get_logs_export` | تصدير كامل حتى `LOG_EXPORT_MAX` (2000) — وبيرجّع `cap` و`total` و`truncated` معاه |
 | `get_ready_to_ship` GET | **v3.5.0** — طابور «جاهز للتسليم لبوسطة»: قراءة شوبيفاي بحتة (صفر كتابة · صفر نداء بوسطة · صفر صف D1). بيرجّع `orders[]` + `counts` + `skipped` + `truncated` |
-| `diag` GET | فحص ذاتي بدون كتابة: المتغيرات (اسم وطول فقط) · صلاحيات تطبيق شوبيفاي · بوسطة · D1 · الـ Origin |
+| `diag` GET | فحص ذاتي بدون كتابة: المتغيرات (اسم وطول فقط) · صلاحيات تطبيق شوبيفاي · بوسطة · D1 · الـ Origin · **v3.10.0:** `تطبيق شوبيفاي (Custom App)` · `شوبيفاي API version` (المطلوب ↔ الفعلي من `X-Shopify-API-Version`) + سطرين ℹ️ (throttleStatus · actualQueryCost آخر نداء) |
 | `get_config` GET | `WORKER_VERSION` — الواجهة بتقارنه بـ `MIN_WORKER_VERSION` عندها |
 
 قاعدة الانتقال الوحيدة اللي الأداة دي بتفرضها (مؤكدة من أحمد):
@@ -404,14 +404,14 @@ git show 3a2c551^:1.1.html
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v4.5.0 |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-html-builder | v6.6.0 (الواجهة في الهب — مش في الريبو ده) |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | v1.18.0 (Rule 9 — شكل صف `metafields_change`؛ §WHEREABOUTS — راجع بند مفتوح تحت) |
 | shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 | bosta-api-helper | — (خارج نظام الإصدارات — مفيش سطر إصدار في المهارة) |
 
-آخر مطابقة: 27-12-2026 · `index.js` v3.9.0 (ترقية Shopify Admin API 2026-01 → 2026-10) · **`index.html` اتشال — الريبو ده
+آخر مطابقة: 28-12-2026 · `index.js` v3.10.0 (worker-builder v4.6.1 — حارس السر · `OAUTH_MAX_ATTEMPTS` · diag التطبيق والإصدار والتكلفة) · **`index.html` اتشال — الريبو ده
 Worker وبس من دلوقتي**
 🔴 معلّقة: **Promote لـ v3.6.2** (الحارس الديناميكي لقيم اللوج — §LOG-REG،
 مراقبة بس صفر تغيير في المنطق التشغيلي) · **Promote لـ v3.6.1** (يشمل v3.6.0
@@ -530,6 +530,8 @@ SELECT json_extract(extra,'$.result') AS res, COUNT(*) n, MAX(timestamp) last_ts
 > كانت بتتسجّل رفض) · `error` يفضل قريب من صفر. **لو `error` بدأ يزيد فجأة،
 > ده مش عطل جديد بالضرورة — قارن `extra.stage`:** `write` معناها سباق حقيقي
 > بين موظفين، و`lookup` معناها الحالة على شوبيفاي مش زي المتوقّع.
+
+آخر تحديث: 28-12-2026 — v3.10.0 (مطابقة `ecommoda-worker-builder` v4.6.1: حارس `WORKER_SECRET` الغايب (500 قبل فحص الـ Bearer) · `OAUTH_MAX_ATTEMPTS` بالاسم (نفس السلوك) · ثابت `SHOPIFY_API_VERSION` واحد · `shopifyGQL` بيلتقط `throttleStatus`/`actualQueryCost` · `diag` + ٤ سطور (التطبيق · الإصدار · الرصيد ℹ️ · التكلفة ℹ️)، و`ok` الكلية بقت `ok !== false` · `check-log-values.mjs` → v3.2).
 
 آخر تحديث: 27-12-2026 — v3.9.0 (ترقية Shopify Admin API 2026-01 → 2026-10 — URL الـ GraphQL بس؛ `fulfillmentCreate` ومستندات الطابور والبحث اتأكدت على 2026-10 بلا تعديل).
 
